@@ -51,20 +51,25 @@ function filterData(datasets, filters, lastDate) {
   return filterData;
 }
 
+// Chart.js colors without the light gray.
+const palette = ["#36a2eb", "#ff6384", "#ff9f40", "#ffcd56", "#4bc0c0", "#9966ff"];
+
+function setColors(datasets, hoveredIndex) {
+  datasets.forEach((entry, index) => {
+    const color = palette[index % palette.length];
+    const muted = hoveredIndex !== undefined && index !== hoveredIndex;
+    entry.borderColor = muted ? "#0000001a" : color;
+    entry.backgroundColor = muted ? "#0000001a" : color + "80";
+    if (index === hoveredIndex) entry.backgroundColor = "#000000cc";
+  });
+}
+
 function handleHover(evt, item, legend) {
-  for (let entry of legend.chart.data.datasets) {
-    entry.backgroundColor =
-      entry.label === item.text ? "#000000cc" : entry.hiddenColor;
-    entry.borderColor =
-      entry.label === item.text ? entry.borderColor : entry.hiddenColor;
-  }
+  setColors(legend.chart.data.datasets, item.datasetIndex);
   legend.chart.update();
 }
 function handleLeave(evt, item, legend) {
-  for (let entry of legend.chart.data.datasets) {
-    entry.backgroundColor = entry.darkColor;
-    entry.borderColor = entry.lightColor;
-  }
+  setColors(legend.chart.data.datasets);
   legend.chart.update();
 }
 
@@ -128,6 +133,7 @@ const allLabels = getLabels(allData);
 // Count published rankings even when a title filter hides other series.
 const rankingDays = new Map(allLabels.map((date, index) => [date, index]));
 const data = filterData(allData, dataFilters, new Date(allLabels.at(-1)));
+setColors(data);
 const labels = getLabels(data);
 
 const config = {
